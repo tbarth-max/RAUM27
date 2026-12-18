@@ -120,6 +120,11 @@ from raum27.mirror_steering import (
     rotations_about_different_axes_do_not_commute,
     two_stage_deflection,
 )
+from raum27.cubemap_distortion import (
+    density_ratio_squared,
+    solid_angle_density,
+    squared_radius,
+)
 from raum27.kern_modul_v1 import (
     all_corners as kmv1_all_corners,
     complement_contribution as kmv1_complement_contribution,
@@ -238,4 +243,7 @@ __all__ = [
     "two_stage_deflection",
     "lissajous_curve",
     "crosses_near_center",
+    "density_ratio_squared",
+    "solid_angle_density",
+    "squared_radius",
 ]

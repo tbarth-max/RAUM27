@@ -673,3 +673,36 @@ contrast, not just asserted: the figure-eight repeatedly crosses back
 through the center (`crosses_near_center >= 3`), while the same check
 on a 1:1 ratio — a simple circle — never does
 (`test_equal_ratio_gives_a_closed_loop_not_a_figure_eight`).
+
+## Module: `raum27.cubemap_distortion` — Why Face Centers See Better Than Corners
+
+Prompted by a description of a "disco ball" scattering mechanism built
+into each of a cube's 6 faces: it reaches every direction, except that
+coverage degrades toward the corners and edges. That's a real, exact,
+well-known fact from computer graphics (cube-map environment textures),
+not specific to any particular mirror construction.
+
+Projecting the flat square face `z=1` onto the unit sphere by
+normalizing `(x, y, 1)` is the standard cube-map construction. The solid
+angle a small patch subtends, divided by its own flat area, is
+`dΩ/dA = 1/(x²+y²+1)^1.5` — maximal at the face center and falling off
+toward the edges and corners. The falloff ties directly into constants
+already in `cube_symmetry` (`√2`, `√3`), verified exactly via the
+*squared* density ratio, so no irrational square root ever needs to be
+computed to check it:
+
+- Center → edge midpoint: density ratio = **2√2** (ratio² = 8, exact)
+- Center → corner: density ratio = **3√3** (ratio² = 27, exact)
+
+So a scattering mechanism on each face reaches every direction, but up
+to ~5.2× more sparsely near its corners than through its center — the
+same reason real-time cube-map textures show visible seams and uneven
+detail near face edges, independent of any specific mirror design.
+**What this does not claim:** that the underlying map is discontinuous
+at the seams — adjacent faces agree exactly on the physical direction
+along their shared edge. What varies is resolution, not whether the
+mapping is continuous. Checked directly: the edge shared by the `z=1`
+and `x=1` faces, parametrized from either side, gives the identical
+normalized direction — there is no ray that separates two faces, only
+rays that connect them (every edge and corner is a meeting point, never
+a gap) — see `test_shared_edge_gives_the_same_direction_from_either_face`.
