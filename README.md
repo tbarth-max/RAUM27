@@ -661,3 +661,15 @@ composes the tilts into one rotation in the first place.
 
 No resonance, no consciousness, no claim about anything beyond the
 ordinary law of reflection.
+
+**Continuous oscillation instead of fixed tilts:** `lissajous_curve`
+lets each gimbal stage swing sinusoidally — 45° and 90° stop being the
+only operating points and become reference angles within a continuous
+sweep. With a 1:2 frequency ratio between the two axes, the beam traces
+the classic figure-eight Lissajous pattern (the same mathematics behind
+oscilloscope Lissajous figures and laser-show curves — nothing specific
+to mirrors), discretized here into 1024 samples per period. Verified by
+contrast, not just asserted: the figure-eight repeatedly crosses back
+through the center (`crosses_near_center >= 3`), while the same check
+on a 1:1 ratio — a simple circle — never does
+(`test_equal_ratio_gives_a_closed_loop_not_a_figure_eight`).

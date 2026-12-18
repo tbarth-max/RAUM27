@@ -114,6 +114,8 @@ from raum27.optical_ring_register import (
 from raum27.equilibrium_check import all_axes_balanced, equilibrium_ratio
 from raum27.bias_detection import ConstantBiasDetector
 from raum27.mirror_steering import (
+    crosses_near_center,
+    lissajous_curve,
     reflect_angle_deg,
     rotations_about_different_axes_do_not_commute,
     two_stage_deflection,
@@ -234,4 +236,6 @@ __all__ = [
     "reflect_angle_deg",
     "rotations_about_different_axes_do_not_commute",
     "two_stage_deflection",
+    "lissajous_curve",
+    "crosses_near_center",
 ]

@@ -3,6 +3,8 @@ import math
 import pytest
 
 from raum27.mirror_steering import (
+    crosses_near_center,
+    lissajous_curve,
     reflect_angle_deg,
     rotations_about_different_axes_do_not_commute,
     two_stage_deflection,
@@ -83,3 +85,24 @@ def test_larger_tilts_the_two_rotation_orders_disagree():
         abs(a - b) > 1e-6 for row1, row2 in zip(order_1, order_2) for a, b in zip(row1, row2)
     )
     assert differs
+
+
+def test_one_to_two_ratio_gives_the_classic_figure_eight():
+    curve = lissajous_curve(freq_ratio_xy=1, freq_ratio_xz=2, samples=1024)
+    assert len(curve) == 1024
+    # the figure-eight repeatedly crosses back through the center
+    assert crosses_near_center(curve) >= 3
+    # stays within the unit square, since both components are sines
+    assert all(abs(x) <= 1.0 and abs(y) <= 1.0 for x, y in curve)
+
+
+def test_equal_ratio_gives_a_closed_loop_not_a_figure_eight():
+    """Contrast case: 1:1 frequency ratio at 90 degrees phase traces a
+    circle, which never revisits the center -- the figure-eight shape is
+    specific to the 1:2 ratio, not an artifact of the sampling or the
+    center-crossing check itself."""
+    curve = lissajous_curve(freq_ratio_xy=1, freq_ratio_xz=1, phase_xz_deg=90, samples=1024)
+    assert crosses_near_center(curve) == 0
+    radii = [math.hypot(x, y) for x, y in curve]
+    assert max(radii) == pytest.approx(1.0, abs=1e-9)
+    assert min(radii) == pytest.approx(1.0, abs=1e-9)

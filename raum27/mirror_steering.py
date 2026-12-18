@@ -89,3 +89,43 @@ def rotations_about_different_axes_do_not_commute(
     order_1 = _matmul(_rotation_y(a), _rotation_x(b))
     order_2 = _matmul(_rotation_x(b), _rotation_y(a))
     return order_1, order_2
+
+
+def lissajous_curve(
+    freq_ratio_xy: float,
+    freq_ratio_xz: float,
+    phase_xz_deg: float = 0.0,
+    samples: int = 1024,
+) -> list[tuple[float, float]]:
+    """Traces the beam position over one period when, instead of sitting
+    at a fixed tilt, each gimbal stage oscillates sinusoidally:
+    tilt_xy(t) = sin(freq_ratio_xy * t), tilt_xz(t) = sin(freq_ratio_xz *
+    t + phase). This is an ordinary Lissajous figure -- the same
+    mathematics behind oscilloscope Lissajous patterns and laser-show
+    curves -- not something specific to mirrors; the mirror only turns
+    "tilt angle" into "beam position" (linearly, for the small-angle
+    picture used here).
+
+    freq_ratio_xy=1, freq_ratio_xz=2, phase_xz_deg=0 (the defaults) is
+    the classic figure-eight: the curve crosses back through the center
+    multiple times. A 1:1 ratio instead traces a simple closed loop (an
+    ellipse, or a circle at 90 degrees phase) that never revisits the
+    center -- verified in tests/test_mirror_steering.py by contrasting
+    the two cases directly instead of asserting the shape.
+
+    `samples` discretizes one full period into that many points.
+    """
+    points = []
+    for i in range(samples):
+        t = 2 * math.pi * i / samples
+        x = math.sin(freq_ratio_xy * t)
+        y = math.sin(freq_ratio_xz * t + math.radians(phase_xz_deg))
+        points.append((x, y))
+    return points
+
+
+def crosses_near_center(points: list[tuple[float, float]], tolerance: float = 0.05) -> int:
+    """Counts how many sampled points lie within `tolerance` of the
+    origin -- the center-crossing signature that distinguishes a
+    figure-eight Lissajous curve from a simple closed loop."""
+    return sum(1 for x, y in points if abs(x) < tolerance and abs(y) < tolerance)
