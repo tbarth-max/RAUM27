@@ -113,6 +113,11 @@ from raum27.optical_ring_register import (
 )
 from raum27.equilibrium_check import all_axes_balanced, equilibrium_ratio
 from raum27.bias_detection import ConstantBiasDetector
+from raum27.mirror_steering import (
+    reflect_angle_deg,
+    rotations_about_different_axes_do_not_commute,
+    two_stage_deflection,
+)
 from raum27.kern_modul_v1 import (
     all_corners as kmv1_all_corners,
     complement_contribution as kmv1_complement_contribution,
@@ -226,4 +231,7 @@ __all__ = [
     "all_axes_balanced",
     "equilibrium_ratio",
     "ConstantBiasDetector",
+    "reflect_angle_deg",
+    "rotations_about_different_axes_do_not_commute",
+    "two_stage_deflection",
 ]

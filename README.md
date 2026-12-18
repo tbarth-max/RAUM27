@@ -626,3 +626,38 @@ different failure mode than the notes' original claim, and this module
 does not blur the two. On a real certified lottery there is no constant
 bias to find, so this tool would correctly find nothing there — it is
 not a way to route around the null result in `lotto_benchmark`.
+
+## Module: `raum27.mirror_steering` — Beam Deflection, Not Resonance
+
+Plain geometric optics, prompted by a description of a two-sided mirror
+("laser from both sides, one up, one down") that turns out to match a
+textbook law exactly: the angle of incidence equals the angle of
+reflection, so a mirror tilted by angle α from the "straight-through"
+orientation deflects a beam by **2α** from its original direction.
+
+- A 45° mirror turns a beam 90° — the classic periscope mirror.
+- A 90° mirror (facing the beam head-on) sends it straight back, 180° —
+  retroreflection.
+- The same 45° mirror, hit by beams from two opposite directions, sends
+  one up (+90°) and one down (−90°) — verified in
+  `test_same_45_degree_mirror_sends_opposite_beams_up_and_down`, and
+  cross-checked against the exact vector reflection-across-a-line
+  formula, not just the `2α − θ` shorthand
+  (`test_reflect_angle_matches_exact_vector_reflection`).
+
+**Two steering axes — where it stays exact, and where it doesn't:**
+`two_stage_deflection` models a *two-stage gimbal* (two separate
+reflecting stages, one per plane, as in a real laser scanner) — each
+stage's deflection is independently `2 × its own tilt`, verified by
+changing one stage's tilt and confirming the other stage's output is
+unaffected. That is a different claim from "one flat mirror tilted about
+two axes at once decouples the same way," and this module does not blur
+the two: `rotations_about_different_axes_do_not_commute` composes the
+same two tilts on a single mirror in both possible orders and shows them
+agreeing for small tilts but disagreeing once both tilts are non-trivial
+— 3D rotations about different axes don't commute, demonstrated directly
+rather than asserted. The two-stage gimbal is exact because it never
+composes the tilts into one rotation in the first place.
+
+No resonance, no consciousness, no claim about anything beyond the
+ordinary law of reflection.
