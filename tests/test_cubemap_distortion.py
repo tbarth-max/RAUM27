@@ -4,6 +4,9 @@ import pytest
 
 from raum27.cubemap_distortion import (
     density_ratio_squared,
+    face_x_point,
+    face_z_point,
+    normalize,
     solid_angle_density,
     squared_radius,
 )
@@ -58,17 +61,16 @@ def test_density_decreases_monotonically_from_center_to_corner():
 
 def test_shared_edge_gives_the_same_direction_from_either_face():
     """There is no ray that separates two adjacent faces, only rays that
-    connect them: the edge shared by the z=1 face (parametrized by x,y)
-    and the x=1 face (parametrized by y,z) is the single physical point
-    (1, y, 1) in space, and normalizing it gives the identical direction
-    regardless of which face's parametrization you started from."""
-    import math
-
-    def normalize(v):
-        r = math.sqrt(sum(c * c for c in v))
-        return tuple(c / r for c in v)
-
+    connect them. The z=1 face is parametrized by its own (u, v); the
+    x=1 face by its own, independent (s, t) -- genuinely different
+    functions, not the same expression reused. Their shared edge is
+    u=1 on the z=1 face (point (1, v, 1)) and t=1 on the x=1 face
+    (point (1, s, 1)); setting v=s=y, the two independently-computed
+    directions must agree if the edge is a meeting point, not a gap.
+    (A previous version of this test called the same tuple twice and
+    compared it to itself -- that was tautological and proved nothing;
+    this version genuinely runs both parametrizations.)"""
     for y in (-0.8, -0.2, 0.0, 0.37, 0.9):
-        from_z_face = normalize((1.0, y, 1.0))  # point (x=1, y, z=1) on the z=1 face
-        from_x_face = normalize((1.0, y, 1.0))  # the same point, reached via the x=1 face
-        assert from_z_face == from_x_face
+        from_z_face = normalize(face_z_point(u=1.0, v=y))
+        from_x_face = normalize(face_x_point(s=y, t=1.0))
+        assert from_z_face == pytest.approx(from_x_face)

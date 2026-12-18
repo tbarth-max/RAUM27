@@ -38,7 +38,29 @@ existence or continuity of the mapping itself.
 
 from __future__ import annotations
 
+import math
 from fractions import Fraction
+from typing import Tuple
+
+Vector3 = Tuple[float, float, float]
+
+
+def face_z_point(u: float, v: float) -> Vector3:
+    """A point on the z=1 face, parametrized by its own (u, v) coordinates."""
+    return (u, v, 1.0)
+
+
+def face_x_point(s: float, t: float) -> Vector3:
+    """A point on the x=1 face, parametrized by its own, independent
+    (s, t) coordinates -- not the same variables as face_z_point, on
+    purpose: the two faces don't share a coordinate system, only the
+    physical points where they meet."""
+    return (1.0, s, t)
+
+
+def normalize(v: Vector3) -> Vector3:
+    r = math.sqrt(sum(c * c for c in v))
+    return (v[0] / r, v[1] / r, v[2] / r)
 
 
 def squared_radius(x: Fraction, y: Fraction) -> Fraction:
