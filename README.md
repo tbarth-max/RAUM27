@@ -19,6 +19,34 @@ The objective is to break it.
 
 Every hypothesis must survive objective benchmarks before it becomes part of the framework.
 
+## What this repository does and doesn't claim
+
+Everything interpretive here — what a piece of geometry *means*, whether
+it connects to physics, prediction, or anything past the arithmetic
+itself — is the current, subjective reading of whoever wrote it down
+that day. None of it is asserted as settled science, established fact,
+or a final answer. *Alles kann, nichts muss:* nothing here is law,
+nothing is binding, and nothing should be taken as authoritative without
+checking it yourself.
+
+One distinction worth stating precisely, because it's easy to blur: a
+chain of reasoning can be locally valid — every individual step correct —
+while the overall conclusion still doesn't hold, because it rests on a
+premise that turns out to be wrong. Being right about each step in
+between (process-correct) does not guarantee the conclusion is right
+(system-correct), and it can go the other way too: a conclusion can end
+up right for reasons that don't actually support it. Verifying one
+computation in isolation is not the same as certifying everything built
+on top of it — that depends on assumptions which stay open to revision,
+same as the computation itself once did.
+
+This isn't a disclaimer to dodge scrutiny — it's the reason every claim
+here is meant to come with its own runnable check (`pytest`), so anyone
+can rerun it and challenge it directly instead of taking it on say-so.
+What's written here is a snapshot of current understanding, one step in
+an ongoing process (see `notes/`) — not a verdict, and not a claim that
+any of this is the last word on whatever it turns out to mean.
+
 ## Research Areas
 
 - **Prediction Benchmarks** — active, see below.
@@ -3718,3 +3746,83 @@ different failure mode than the notes' original claim, and this module
 does not blur the two. On a real certified lottery there is no constant
 bias to find, so this tool would correctly find nothing there — it is
 not a way to route around the null result in `lotto_benchmark`.
+
+## Module: `raum27.mirror_steering` — Beam Deflection, Not Resonance
+
+Plain geometric optics, prompted by a description of a two-sided mirror
+("laser from both sides, one up, one down") that turns out to match a
+textbook law exactly: the angle of incidence equals the angle of
+reflection, so a mirror tilted by angle α from the "straight-through"
+orientation deflects a beam by **2α** from its original direction.
+
+- A 45° mirror turns a beam 90° — the classic periscope mirror.
+- A 90° mirror (facing the beam head-on) sends it straight back, 180° —
+  retroreflection.
+- The same 45° mirror, hit by beams from two opposite directions, sends
+  one up (+90°) and one down (−90°) — verified in
+  `test_same_45_degree_mirror_sends_opposite_beams_up_and_down`, and
+  cross-checked against the exact vector reflection-across-a-line
+  formula, not just the `2α − θ` shorthand
+  (`test_reflect_angle_matches_exact_vector_reflection`).
+
+**Two steering axes — where it stays exact, and where it doesn't:**
+`two_stage_deflection` models a *two-stage gimbal* (two separate
+reflecting stages, one per plane, as in a real laser scanner) — each
+stage's deflection is independently `2 × its own tilt`, verified by
+changing one stage's tilt and confirming the other stage's output is
+unaffected. That is a different claim from "one flat mirror tilted about
+two axes at once decouples the same way," and this module does not blur
+the two: `rotations_about_different_axes_do_not_commute` composes the
+same two tilts on a single mirror in both possible orders and shows them
+agreeing for small tilts but disagreeing once both tilts are non-trivial
+— 3D rotations about different axes don't commute, demonstrated directly
+rather than asserted. The two-stage gimbal is exact because it never
+composes the tilts into one rotation in the first place.
+
+No resonance, no consciousness, no claim about anything beyond the
+ordinary law of reflection.
+
+**Continuous oscillation instead of fixed tilts:** `lissajous_curve`
+lets each gimbal stage swing sinusoidally — 45° and 90° stop being the
+only operating points and become reference angles within a continuous
+sweep. With a 1:2 frequency ratio between the two axes, the beam traces
+the classic figure-eight Lissajous pattern (the same mathematics behind
+oscilloscope Lissajous figures and laser-show curves — nothing specific
+to mirrors), discretized here into 1024 samples per period. Verified by
+contrast, not just asserted: the figure-eight repeatedly crosses back
+through the center (`crosses_near_center >= 3`), while the same check
+on a 1:1 ratio — a simple circle — never does
+(`test_equal_ratio_gives_a_closed_loop_not_a_figure_eight`).
+
+## Module: `raum27.cubemap_distortion` — Why Face Centers See Better Than Corners
+
+Prompted by a description of a "disco ball" scattering mechanism built
+into each of a cube's 6 faces: it reaches every direction, except that
+coverage degrades toward the corners and edges. That's a real, exact,
+well-known fact from computer graphics (cube-map environment textures),
+not specific to any particular mirror construction.
+
+Projecting the flat square face `z=1` onto the unit sphere by
+normalizing `(x, y, 1)` is the standard cube-map construction. The solid
+angle a small patch subtends, divided by its own flat area, is
+`dΩ/dA = 1/(x²+y²+1)^1.5` — maximal at the face center and falling off
+toward the edges and corners. The falloff ties directly into constants
+already in `cube_symmetry` (`√2`, `√3`), verified exactly via the
+*squared* density ratio, so no irrational square root ever needs to be
+computed to check it:
+
+- Center → edge midpoint: density ratio = **2√2** (ratio² = 8, exact)
+- Center → corner: density ratio = **3√3** (ratio² = 27, exact)
+
+So a scattering mechanism on each face reaches every direction, but up
+to ~5.2× more sparsely near its corners than through its center — the
+same reason real-time cube-map textures show visible seams and uneven
+detail near face edges, independent of any specific mirror design.
+**What this does not claim:** that the underlying map is discontinuous
+at the seams — adjacent faces agree exactly on the physical direction
+along their shared edge. What varies is resolution, not whether the
+mapping is continuous. Checked directly: the edge shared by the `z=1`
+and `x=1` faces, parametrized from either side, gives the identical
+normalized direction — there is no ray that separates two faces, only
+rays that connect them (every edge and corner is a meeting point, never
+a gap) — see `test_shared_edge_gives_the_same_direction_from_either_face`.
